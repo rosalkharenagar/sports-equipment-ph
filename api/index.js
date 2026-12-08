@@ -14,6 +14,7 @@ import suppliers from './_routes/suppliers.js';
 import activity_logs from './_routes/activity_logs.js';
 import ai_assistant from './_routes/ai_assistant.js';
 import upload from './_routes/upload.js';
+import integration from './_routes/integration.js';
 
 const ROUTES = {
   health,
@@ -32,6 +33,7 @@ const ROUTES = {
   activity_logs,
   ai_assistant,
   upload,
+  integration,
 };
 
 export default async function handler(req, res) {

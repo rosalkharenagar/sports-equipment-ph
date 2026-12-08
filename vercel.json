@@ -10,6 +10,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/integration/:resource",
+      "destination": "/api/index?endpoint=integration&resource=:resource"
+    },
+    {
       "source": "/api/:endpoint",
       "destination": "/api/index?endpoint=:endpoint"
     }
