@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F8F6F4;
+    color: #252525;
+  }
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeInSlide 0.28s ease-out both;
+  }
+}
+
+@layer components {
+  .card-se {
+    @apply rounded-2xl border border-cream-200 bg-white shadow-soft transition-all duration-200;
+  }
+  .btn-maroon {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-maroon-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-maroon-600 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-phgold-400 px-4 py-2.5 text-sm font-bold text-charcoal transition-all duration-200 hover:bg-phgold-500 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cream-200 bg-white px-4 py-2.5 text-sm font-semibold text-charcoal transition-all duration-200 hover:bg-cream-100 hover:border-maroon-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .input-se {
+    @apply w-full rounded-xl border border-cream-200 bg-white px-3.5 py-2.5 text-sm text-charcoal outline-none transition-all duration-200 focus:border-maroon-700 focus:ring-2 focus:ring-maroon-700/20;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

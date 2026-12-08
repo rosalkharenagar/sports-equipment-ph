@@ -1,0 +1,168 @@
+-- SPORTS EQUIPMENT - PostgreSQL Schema (Neon Free Tier)
+
+DROP TABLE IF EXISTS activity_logs CASCADE;
+DROP TABLE IF EXISTS suppliers CASCADE;
+DROP TABLE IF EXISTS system_settings CASCADE;
+DROP TABLE IF EXISTS stock_movements CASCADE;
+DROP TABLE IF EXISTS transactions CASCADE;
+DROP TABLE IF EXISTS order_items CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS categories CASCADE;
+DROP TABLE IF EXISTS customers CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
+
+CREATE TABLE roles (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  description VARCHAR(255),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  role_id INT NOT NULL REFERENCES roles(id) ON UPDATE CASCADE,
+  staff_code VARCHAR(30) UNIQUE,
+  full_name VARCHAR(120) NOT NULL,
+  username VARCHAR(80) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  phone VARCHAR(30),
+  is_active SMALLINT NOT NULL DEFAULT 1,
+  last_login_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE customers (
+  id SERIAL PRIMARY KEY,
+  user_id INT UNIQUE REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  customer_code VARCHAR(30) NOT NULL UNIQUE,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  contact_number VARCHAR(30) NOT NULL,
+  delivery_address VARCHAR(255),
+  is_active SMALLINT NOT NULL DEFAULT 1,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE categories (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  description VARCHAR(255),
+  status VARCHAR(20) NOT NULL DEFAULT 'Active',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE products (
+  id SERIAL PRIMARY KEY,
+  product_code VARCHAR(30) NOT NULL UNIQUE,
+  category_id INT NOT NULL REFERENCES categories(id) ON UPDATE CASCADE,
+  name VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  image_url TEXT NOT NULL,
+  unit VARCHAR(40) NOT NULL DEFAULT 'piece',
+  price NUMERIC(12,2) NOT NULL,
+  quantity_on_hand INT NOT NULL DEFAULT 0,
+  reorder_level INT NOT NULL DEFAULT 5,
+  batch_number VARCHAR(60),
+  expiration_date DATE,
+  status VARCHAR(20) NOT NULL DEFAULT 'Active',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  order_code VARCHAR(30) NOT NULL UNIQUE,
+  customer_id INT NOT NULL REFERENCES customers(id) ON UPDATE CASCADE,
+  fulfillment_type VARCHAR(30) NOT NULL DEFAULT 'Delivery',
+  delivery_address VARCHAR(255),
+  contact_number VARCHAR(30) NOT NULL,
+  subtotal NUMERIC(12,2) NOT NULL,
+  delivery_fee NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+  total_amount NUMERIC(12,2) NOT NULL,
+  payment_method VARCHAR(40) NOT NULL DEFAULT 'Cash on Delivery',
+  payment_status VARCHAR(30) NOT NULL DEFAULT 'Unpaid',
+  order_status VARCHAR(30) NOT NULL DEFAULT 'Pending',
+  notes TEXT,
+  stock_deducted SMALLINT NOT NULL DEFAULT 1,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE order_items (
+  id SERIAL PRIMARY KEY,
+  order_id INT NOT NULL REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  product_id INT NOT NULL REFERENCES products(id) ON UPDATE CASCADE,
+  product_name VARCHAR(150) NOT NULL,
+  product_code VARCHAR(30) NOT NULL,
+  unit VARCHAR(40) NOT NULL,
+  quantity INT NOT NULL,
+  unit_price NUMERIC(12,2) NOT NULL,
+  subtotal NUMERIC(12,2) NOT NULL
+);
+
+CREATE TABLE transactions (
+  id SERIAL PRIMARY KEY,
+  transaction_code VARCHAR(30) NOT NULL UNIQUE,
+  order_id INT NOT NULL REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  customer_id INT NOT NULL REFERENCES customers(id) ON UPDATE CASCADE,
+  payment_method VARCHAR(40) NOT NULL,
+  subtotal NUMERIC(12,2) NOT NULL,
+  delivery_fee NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+  total_amount NUMERIC(12,2) NOT NULL,
+  payment_status VARCHAR(30) NOT NULL DEFAULT 'Unpaid',
+  recorded_by INT REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  transaction_date TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE stock_movements (
+  id SERIAL PRIMARY KEY,
+  product_id INT NOT NULL REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  movement_type VARCHAR(40) NOT NULL,
+  quantity_change INT NOT NULL,
+  previous_qty INT NOT NULL,
+  new_qty INT NOT NULL,
+  reference_code VARCHAR(40),
+  notes VARCHAR(255),
+  performed_by INT REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE system_settings (
+  id SERIAL PRIMARY KEY,
+  setting_key VARCHAR(100) NOT NULL UNIQUE,
+  setting_value TEXT NOT NULL,
+  setting_group VARCHAR(60) NOT NULL DEFAULT 'general',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE suppliers (
+  id SERIAL PRIMARY KEY,
+  supplier_code VARCHAR(30) NOT NULL UNIQUE,
+  company_name VARCHAR(150) NOT NULL,
+  contact_person VARCHAR(120) NOT NULL,
+  contact_number VARCHAR(30) NOT NULL,
+  email VARCHAR(160),
+  address VARCHAR(255),
+  supplied_category VARCHAR(120),
+  status VARCHAR(20) NOT NULL DEFAULT 'Active',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE activity_logs (
+  id SERIAL PRIMARY KEY,
+  user_id INT REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  actor_name VARCHAR(120) NOT NULL,
+  actor_role VARCHAR(40) NOT NULL,
+  action VARCHAR(100) NOT NULL,
+  module VARCHAR(60) NOT NULL,
+  details VARCHAR(255) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
